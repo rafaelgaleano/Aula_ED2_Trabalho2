@@ -1,0 +1,8 @@
+# Arquivos gerados ao compilar e rodar: não versionar
+benchmark
+benchmark.exe
+b2
+*.o
+*.csv
+graficos/
+__pycache__/

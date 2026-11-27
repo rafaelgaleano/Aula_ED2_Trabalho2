@@ -1,0 +1,92 @@
+TRABALHO 2 — COMPARAÇÃO EXPERIMENTAL: HASH x AVL x RUBRO-NEGRA
+Estruturas de Dados II (CMP2109) — PUC Goiás
+
+ARQUIVOS
+  comum.h          contadores de comparações, rotações, colisões
+  hash.c / .h      tabela hash: encadeamento separado + rehashing (Aulas 14 a 16)
+  avl.c  / .h      árvore AVL (mesmas convenções da Lista 4)
+  rn.c   / .h      árvore rubro-negra (Cormen, cap. 13)
+  benchmark.c      roda os experimentos e grava o CSV
+  graficos.py      lê o CSV e gera os gráficos (pasta graficos/)
+  Makefile
+
+VOCÊ NÃO PRECISA ALTERAR NENHUM CÓDIGO. O trabalho é rodar, observar,
+medir e explicar. Leia os códigos para entender o que está sendo contado.
+
+------------------------------------------------------------------------
+1. COMPILAR
+------------------------------------------------------------------------
+Linux / macOS / WSL:
+    make
+
+Windows (MinGW, sem make):
+    gcc -O2 -std=c99 -Wall benchmark.c hash.c avl.c rn.c -o benchmark -lm
+
+Use SEMPRE -O2. Não mude as flags entre execuções que serão comparadas.
+
+------------------------------------------------------------------------
+2. CONFERIR QUE AS ÁRVORES ESTÃO CORRETAS
+------------------------------------------------------------------------
+    ./benchmark -t          (Windows: benchmark.exe -t)
+Deve imprimir "AVL e RN corretas" para os dois cenários.
+
+------------------------------------------------------------------------
+3. RODAR OS EXPERIMENTOS (troque S pela semente do seu grupo)
+------------------------------------------------------------------------
+Configuração padrão:
+    ./benchmark -s S -o padrao.csv
+
+Variação do seu grupo (veja a tabela no enunciado), por exemplo:
+    ./benchmark -s S -a 2.0 -f mult -o variacao.csv
+
+Cada execução leva de 1 a 2 minutos. Feche outros programas (navegador,
+jogos, IDE pesada) e deixe o notebook na tomada: isso afeta o tempo.
+
+Opções (./benchmark -h):
+    -n N        maior N (padrão 1000000)
+    -r R        repetições; o CSV guarda a mediana do tempo (padrão 5)
+    -f div|mult função hash (padrão div)
+    -a ALFA     fator de carga máximo; 0 = sem rehashing (padrão 0.75)
+    -m M        número inicial de baldes (padrão 1009)
+    -s SEM      semente (padrão 2026)
+    -o ARQ      arquivo de saída (padrão resultados.csv)
+
+------------------------------------------------------------------------
+4. GERAR OS GRÁFICOS
+------------------------------------------------------------------------
+    pip install matplotlib           (uma vez só)
+    python3 graficos.py padrao.csv variacao.csv
+(Windows: python graficos.py padrao.csv variacao.csv)
+
+Saída na pasta graficos/:
+    01 a 05   tempo de cada operação x N
+    06        comparações por operação x N  (a figura mais importante)
+    07        altura das árvores x N, com os limites teóricos
+    08        rotações por inserção e por remoção
+    09        fator de carga e maior lista da hash
+    10        hash: padrão x variação do grupo
+    tabela_resumo.txt   números do maior N, prontos para uma tabela
+
+------------------------------------------------------------------------
+5. O QUE CADA COLUNA DO CSV SIGNIFICA
+------------------------------------------------------------------------
+    estrutura     hash, avl ou rubro_negra
+    cenario       aleatorio (inserção embaralhada) ou ordenado (crescente)
+    n             número de chaves
+    operacao      insercao, busca_sucesso, busca_falha,
+                  percurso_ordenado, remocao (remove N/2)
+    tempo_ms      tempo TOTAL da fase (mediana das repetições)
+    comparacoes   TOTAL de comparações de chave na fase
+                  (divida por n — ou n/2 na remoção — para ter "por operação")
+    rotacoes      total de rotações (dupla = 2)
+    altura        altura da árvore ao FIM da fase (em arestas)
+    colisoes      inserções que caíram em balde já ocupado (hash)
+    maior_lista   tamanho da maior lista encadeada (hash)
+    fator_carga   alfa = n/m ao fim da fase (hash)
+    rehashes      quantos rehashings ocorreram até ali (hash)
+    movidas       chaves reinseridas por rehashing nessa fase (hash)
+
+SE DER ERRO
+  "ERRO em ...": a estrutura falhou numa conferência. Você alterou o código?
+  Baixe de novo. Se persistir, avise o professor com o print.
+  Falta de memória com N = 1M: rode com -n 500000 e informe no relatório.
